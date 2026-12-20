@@ -9,22 +9,29 @@
   html,body{margin:0;min-height:100%;background:#F6ECD9}
   body{display:flex;align-items:center;justify-content:center;min-height:100vh}
   .wrap{position:relative;width:min(100vw,100vh,720px);aspect-ratio:1}
-  video{width:100%;height:100%;display:block;background:#F6ECD9}
+  video,img{width:100%;height:100%;display:block;background:#F6ECD9;object-fit:cover}
+  audio{position:absolute;left:4%;right:4%;bottom:3%;width:92%;display:none}
   #go{position:absolute;inset:0;margin:auto;width:96px;height:96px;border:0;border-radius:50%;background:rgba(217,71,43,.92);
       box-shadow:0 6px 24px rgba(0,0,0,.25);cursor:pointer}
   #go::after{content:"";position:absolute;left:38px;top:28px;border-style:solid;border-width:20px 0 20px 32px;border-color:transparent transparent transparent #fff}
 </style>
 </head>
 <body>
-<div class="wrap">
-  <video id="v" src="video.mp4" poster="poster.jpg" playsinline preload="metadata"></video>
-  <button id="go" aria-label="Play"></button>
-</div>
+<div class="wrap" id="wrap"><button id="go" aria-label="Play"></button></div>
 <script>
-  var v = document.getElementById('v'), b = document.getElementById('go');
-  b.onclick = function () { v.play(); };
-  v.onplay = function () { b.style.display = 'none'; v.controls = true; };
-  v.onended = function () { b.style.display = ''; v.controls = false; v.currentTime = 0; };
+  // MODE: "video" = the animated family video; "audio" = the soundtrack only, over the family picture.
+  var MODE = "video";
+  var wrap = document.getElementById('wrap'), b = document.getElementById('go'), m;
+  if (MODE === "audio") {
+    var img = document.createElement('img'); img.src = 'poster.jpg'; img.alt = ''; wrap.insertBefore(img, b);
+    m = document.createElement('audio'); m.src = 'audio.m4a'; m.preload = 'metadata'; wrap.insertBefore(m, b);
+  } else {
+    m = document.createElement('video'); m.src = 'video.mp4'; m.poster = 'poster.jpg'; m.preload = 'metadata';
+    m.setAttribute('playsinline', ''); wrap.insertBefore(m, b);
+  }
+  b.onclick = function () { m.play(); };
+  m.onplay = function () { b.style.display = 'none'; m.controls = true; if (MODE === "audio") m.style.display = 'block'; };
+  m.onended = function () { b.style.display = ''; m.controls = false; m.currentTime = 0; };
 </script>
 </body>
 </html>
