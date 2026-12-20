@@ -20,7 +20,7 @@
 <div class="wrap" id="wrap"><button id="go" aria-label="Play"></button></div>
 <script>
   // MODE: "video" = the animated family video; "audio" = the soundtrack only, over the family picture.
-  var MODE = "audio";
+  var MODE = "video";
   var wrap = document.getElementById('wrap'), b = document.getElementById('go'), m;
   if (MODE === "audio") {
     var img = document.createElement('img'); img.src = 'poster.jpg'; img.alt = ''; wrap.insertBefore(img, b);
