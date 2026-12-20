@@ -10,7 +10,10 @@
   body{display:flex;align-items:center;justify-content:center;min-height:100vh}
   .wrap{position:relative;width:min(100vw,100vh,720px);aspect-ratio:1}
   video,img{width:100%;height:100%;display:block;background:#F6ECD9;object-fit:cover}
-  audio{position:absolute;left:4%;top:50%;transform:translateY(-50%);width:92%;display:none}
+  .wrap.full{width:100vw;height:100vh;aspect-ratio:auto}
+  .slide{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;opacity:0;transition:opacity 1.2s ease}
+  .slide.on{opacity:1}
+  audio{position:absolute;left:4%;bottom:3%;width:92%;display:none}
   #go{position:absolute;inset:0;margin:auto;width:96px;height:96px;border:0;border-radius:50%;background:rgba(217,71,43,.92);
       box-shadow:0 6px 24px rgba(0,0,0,.25);cursor:pointer;visibility:hidden}
   #go::after{content:"";position:absolute;left:38px;top:28px;border-style:solid;border-width:20px 0 20px 32px;border-color:transparent transparent transparent #fff}
@@ -42,7 +45,19 @@
       m = document.createElement('video'); m.src = 'video.mp4'; m.poster = 'poster.jpg'; m.preload = 'metadata';
       m.setAttribute('playsinline', ''); wrap.insertBefore(m, b);
     } else {
+      // audio: the four family photos, one after another, each for a quarter of the soundtrack (still pictures)
+      wrap.className = 'wrap full';
+      var slides = [1, 2, 3, 4].map(function (k) {
+        var im = document.createElement('img'); im.src = 'photo' + k + '.jpg'; im.alt = ''; im.className = 'slide' + (k === 1 ? ' on' : '');
+        wrap.insertBefore(im, b); return im;
+      });
       m = document.createElement('audio'); m.src = 'audio.m4a'; m.preload = 'metadata'; wrap.insertBefore(m, b);
+      var cur = 0;
+      function slide(k) { if (k !== cur) { slides[cur].classList.remove('on'); slides[k].classList.add('on'); cur = k; } }
+      m.addEventListener('timeupdate', function () {
+        if (m.duration) { slide(Math.min(3, Math.floor(m.currentTime / (m.duration / 4)))); }
+      });
+      m.addEventListener('ended', function () { slide(0); });
     }
     b.onclick = function () { m.play(); };
     m.onplay = function () { b.style.display = 'none'; m.controls = true; if (mode === "audio") m.style.display = 'block'; };
